@@ -147,23 +147,60 @@ test("Booking again keeps the original cancelled record", async (t) => {
   );
 });
 
-test("Booking tools enforce role access and valid table output",async t=>{
-  const {client,staff}=await fixture(t);
-  const visitor=client();
-  await visitor("report",{view:"unknown"},400);
-  const user=await customer(client);
-  await user("book",visit);
-  const admin=client();
-  await admin("login",{email:"admin",password:staff.admin});
-  const provider=client();
-  await provider("login",{email:"provider",password:staff.provider});
-  for(const person of [user,admin,provider]){
-    const state=await person("state");
-    for(const plugin of require("./insights").load()){
-      const allowed=plugin.roles.includes(state.me.role);
-      assert.equal(state.views.some(v=>v.id===plugin.id),allowed);
-      const report=await person("report",{view:plugin.id},allowed?200:400);
-      if(allowed)assert.equal(report.title,plugin.title);
+test("Booking tools enforce role access and valid table output", async (t) => {
+  const { client, staff } = await fixture(t);
+  const visitor = client();
+  await visitor("report", { view: "unknown" }, 400);
+  const user = await customer(client);
+  await user("book", visit);
+  const admin = client();
+  await admin("login", { email: "admin", password: staff.admin });
+  const provider = client();
+  await provider("login", { email: "provider", password: staff.provider });
+  for (const person of [user, admin, provider]) {
+    const state = await person("state");
+    for (const plugin of require("./insights").load()) {
+      const allowed = plugin.roles.includes(state.me.role);
+      assert.equal(
+        state.views.some((v) => v.id === plugin.id),
+        allowed,
+      );
+      const report = await person(
+        "report",
+        { view: plugin.id },
+        allowed ? 200 : 400,
+      );
+      if (allowed) assert.equal(report.title, plugin.title);
     }
   }
+});
+
+test("Workspace endpoints enforce the session and booking owner over HTTP", async (t) => {
+  const { client } = await fixture(t);
+  const guest = client();
+  await guest("work", { action: "index" }, 400);
+  const owner = await customer(client);
+  const other = await customer(client, "outsider@example.org");
+  await owner("book", visit);
+  const listing = await owner("work", { action: "index" });
+  assert.equal(listing.list.length, 1);
+  const id = listing.list[0].id;
+  await other("work", { action: "detail", id }, 400);
+  const data = await owner("work", { action: "detail", id });
+  assert.equal(data.revision, 0);
+  await owner("work", {
+    action: "post",
+    id,
+    revision: 0,
+    time: data.job.appointment,
+    status: data.job.status,
+    topic: "Scope",
+    message: "Demo note",
+  });
+  assert.equal(
+    (await owner("work", { action: "detail", id })).updates.length,
+    1,
+  );
+  await owner("logout");
+  await owner("work", { action: "detail", id }, 400);
 });

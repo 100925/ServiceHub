@@ -61,6 +61,7 @@ function createApp(file = path.join(__dirname, "servicehub.db")) {
     CREATE UNIQUE INDEX IF NOT EXISTS occupied ON jobs(service,appointment)
       WHERE status <> 'Cancelled';
   `);
+  const work = require("./work")(db, catalog);
   const sessions = new Map();
   const staff = { admin: token().slice(0, 12), provider: token().slice(0, 12) };
   function api(route, data, key, res) {
@@ -125,9 +126,17 @@ function createApp(file = path.join(__dirname, "servicehub.db")) {
       return {};
     }
     const me = sessions.get(key);
+    if (route === "/work") return work(me, data);
     if (route === "/report") {
-      check(me && typeof data.view==="string" && data.view.length>0,"Select a view.");
-      return require("./insights").reports(api("/state",{},key,res),db,data.view);
+      check(
+        me && typeof data.view === "string" && data.view.length > 0,
+        "Select a view.",
+      );
+      return require("./insights").reports(
+        api("/state", {}, key, res),
+        db,
+        data.view,
+      );
     }
     if (route === "/state") {
       let jobs = [];
@@ -158,7 +167,7 @@ function createApp(file = path.join(__dirname, "servicehub.db")) {
               .map((row) => row.service)
           : [];
       return {
-        views: me ? require("./insights").reports({me},db) : [],
+        views: me ? require("./insights").reports({ me }, db) : [],
         favorites,
         catalog,
         slots,
@@ -270,8 +279,12 @@ function createApp(file = path.join(__dirname, "servicehub.db")) {
       "default-src 'self'; frame-ancestors 'none'",
     );
     const files = {
+      "/desk.js": ["desk.js", "text/javascript"],
+      "/month.js": ["month.js", "text/javascript"],
+      "/exports.js": ["exports.js", "text/javascript"],
+      "/desk.css": ["desk.css", "text/css"],
       "/": ["index.html", "text/html"],
-      "/insights.js": ["insights.js","text/javascript"],
+      "/insights.js": ["insights.js", "text/javascript"],
       "/app.js": ["app.js", "text/javascript"],
       "/style.css": ["style.css", "text/css"],
     };

@@ -64,3 +64,33 @@ Search filters table rows locally. Show more expands the first 25 rows.
 Refresh the dashboard after a booking change. Prices reflect the current catalogue,
 not collected payments. Day boundaries use Indian Standard Time.
 Run node --test to exercise all installed modules and API access checks.
+
+## Visit workspace
+
+Run `npm test` on Node 24 or later to run the complete suite. Start with
+`npm start` and sign in using demo data. Existing bookings are retained. New
+tables are created on startup. Make a copy of any local demo database before
+upgrading, while the app is stopped.
+
+- Select **Manage visit** on a booking to post updates and manage tasks.
+  Customers can assign tasks to themselves. Staff may assign customer or
+  provider tasks. Updates are shared with the customer and both staff roles.
+- A provider can propose up to eight extra items at a time. The customer can
+  accept or decline. The displayed cost includes the current service fee and
+  accepted extras. This is a demo estimate and no money changes hands.
+- Customers can open cases. Admins investigate and resolve them. The customer
+  can then close a case or reopen it with a reason.
+- Personal memos belong to the signed-in account. Demo staff accounts are
+  shared. Reminders appear on refresh and do not trigger email or SMS.
+- The calendar displays IST dates. Arrow keys move by day or week. Page Up
+  and Page Down change months. Calendar downloads are snapshots. Re-export
+  after rescheduling and review any old events in the destination calendar.
+- Report downloads include all filtered rows and only selected columns.
+  Staff should protect downloaded information and use fictional data.
+- If another user changes a visit, refresh before retrying an edit. Unsaved
+  form data is discarded when switching views or refreshing.
+
+The workflow runs the Node test suite and checks browser script syntax on
+Node 24 and 26. For a manual check, make a booking as a customer, propose
+an estimate in a separate provider session, refresh and accept it as the
+customer, then check that its amount appears once in the cost download.
