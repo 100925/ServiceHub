@@ -125,6 +125,10 @@ function createApp(file = path.join(__dirname, "servicehub.db")) {
       return {};
     }
     const me = sessions.get(key);
+    if (route === "/report") {
+      check(me && typeof data.view==="string" && data.view.length>0,"Select a view.");
+      return require("./insights").reports(api("/state",{},key,res),db,data.view);
+    }
     if (route === "/state") {
       let jobs = [];
       if (me)
@@ -154,6 +158,7 @@ function createApp(file = path.join(__dirname, "servicehub.db")) {
               .map((row) => row.service)
           : [];
       return {
+        views: me ? require("./insights").reports({me},db) : [],
         favorites,
         catalog,
         slots,
@@ -266,6 +271,7 @@ function createApp(file = path.join(__dirname, "servicehub.db")) {
     );
     const files = {
       "/": ["index.html", "text/html"],
+      "/insights.js": ["insights.js","text/javascript"],
       "/app.js": ["app.js", "text/javascript"],
       "/style.css": ["style.css", "text/css"],
     };
