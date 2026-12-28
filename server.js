@@ -36,6 +36,17 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
     CREATE TABLE IF NOT EXISTS favorites(
       customer TEXT NOT NULL, service INTEGER NOT NULL,
       PRIMARY KEY(customer,service));
+    CREATE TABLE IF NOT EXISTS history(
+      seq INTEGER PRIMARY KEY, job INTEGER, happened TEXT, status TEXT, appointment TEXT);
+    CREATE INDEX IF NOT EXISTS history_job ON history(job,seq);
+    CREATE TRIGGER IF NOT EXISTS job_created AFTER INSERT ON jobs BEGIN
+      INSERT INTO history(job,happened,status,appointment)
+      VALUES(new.id,datetime('now','+330 minutes'),new.status,new.appointment);
+    END;
+    CREATE TRIGGER IF NOT EXISTS job_updated AFTER UPDATE OF status,appointment ON jobs BEGIN
+      INSERT INTO history(job,happened,status,appointment)
+      VALUES(new.id,datetime('now','+330 minutes'),new.status,new.appointment);
+    END;
     CREATE UNIQUE INDEX IF NOT EXISTS occupied ON jobs(service,appointment)
       WHERE status <> 'Cancelled';
   `);
@@ -105,6 +116,9 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
     check(Number.isInteger(id),'Invalid booking.');
     const job=db.prepare('SELECT * FROM jobs WHERE id=?').get(id);
     check(job && (me.role!=='customer'||job.customer===me.email),'Booking unavailable.');
+    if(route==='/history'){
+      return db.prepare('SELECT happened,status,appointment FROM history WHERE job=? ORDER BY seq').all(id);
+    }
     if(route==='/move'){
       check(me.role==='customer' && ['Pending','Confirmed'].includes(job.status)
         && job.appointment>indiaTime(),'Only upcoming visits can move.');

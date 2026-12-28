@@ -98,3 +98,13 @@ test('Favorites are private and repeated saves are safe',async t=>{
   await user('favorite',{service:0,saved:false});
   assert.deepEqual((await user('state')).favorites,[]);
 });
+
+test('History tracks changes and checks ownership',async t=>{
+  const {client}=await fixture(t);
+  const a=await customer(client);
+  const b=await customer(client,'second@example.org');
+  await a('book',visit);
+  await a('status',{id:1,status:'Cancelled'});
+  await b('history',{id:1},400);
+  assert.deepEqual((await a('history',{id:1})).map(row=>row.status),['Pending','Cancelled']);
+});
