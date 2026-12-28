@@ -33,6 +33,9 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
     CREATE TABLE IF NOT EXISTS jobs(
       id INTEGER PRIMARY KEY,customer TEXT,service INTEGER,appointment TEXT,
       address TEXT,status TEXT DEFAULT 'Pending',rating INTEGER,review TEXT);
+    CREATE TABLE IF NOT EXISTS favorites(
+      customer TEXT NOT NULL, service INTEGER NOT NULL,
+      PRIMARY KEY(customer,service));
     CREATE UNIQUE INDEX IF NOT EXISTS occupied ON jobs(service,appointment)
       WHERE status <> 'Cancelled';
   `);
@@ -74,9 +77,20 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
         : db.prepare('SELECT * FROM jobs ORDER BY id DESC').all();
       const reviews=db.prepare('SELECT service,rating,review FROM jobs WHERE rating IS NOT NULL ORDER BY id DESC').all();
       const busy=db.prepare("SELECT service,appointment FROM jobs WHERE status!='Cancelled' AND appointment>?").all(indiaTime());
-      return {catalog,slots,me,jobs,reviews,busy,now:indiaTime()};
+      const favorites=me?.role==='customer'
+        ? db.prepare('SELECT service FROM favorites WHERE customer=? ORDER BY service').all(me.email).map(row=>row.service)
+        : [];
+      return {favorites,catalog,slots,me,jobs,reviews,busy,now:indiaTime()};
     }
     check(me,'Sign in first.');
+    if(route==='/favorite'){
+      check(me.role==='customer' && Number.isInteger(service) && catalog[service]
+        && typeof data.saved==='boolean','Invalid favorite.');
+      const sql=data.saved?'INSERT OR IGNORE INTO favorites VALUES (?,?)'
+        :'DELETE FROM favorites WHERE customer=? AND service=?';
+      db.prepare(sql).run(me.email,service);
+      return {};
+    }
     if(route==='/book') {
       check(me.role==='customer' && Number.isInteger(service) && catalog[service],'Choose a service as a customer.');
       validateTime(appointment);
