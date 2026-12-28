@@ -34,3 +34,9 @@ label input,label select{margin-top:5px}
 #dashboard article{margin-bottom:12px;overflow-wrap:anywhere}
 footer{text-align:center;padding:34px}
 @media(max-width:850px){.hero svg{display:none}.hero{padding:26px}#account{font-size:13px}}
+
+#dashboard details { overflow-x: auto; margin-block: 1rem; }
+#dashboard summary { cursor: pointer; font-weight: 700; }
+#dashboard table { width: 100%; border-collapse: collapse; }
+#dashboard th, #dashboard td { text-align: right; padding: .6rem; border-bottom: 1px solid #ccd9da; }
+#dashboard th:first-child { text-align: left; }

@@ -95,6 +95,14 @@ async function refresh() {
   cards();
   const value=jobs.filter(j=>j.status==='Completed').reduce((sum,j)=>sum+catalog[j.service].price,0);
   $('#dashboard').innerHTML=!me?'':`<h2>${role==='customer'?'My bookings':role==='provider'?'Provider queue':'Admin dashboard'}</h2>
+  ${role==='admin'?`<details><summary>Service breakdown</summary>
+    <table><thead><tr><th>Service</th><th>Active</th><th>Done</th><th>Value</th></tr></thead><tbody>
+    ${catalog.map(service=>{
+      const group=jobs.filter(job=>job.service===service.id);
+      const active=group.filter(job=>['Pending','Confirmed'].includes(job.status)).length;
+      const done=group.filter(job=>job.status==='Completed').length;
+      return `<tr><th scope="row">${esc(service.name)}</th><td>${active}</td><td>${done}</td><td>₹${done*service.price}</td></tr>`;
+    }).join('')}</tbody></table></details>`:''}
   ${role==='admin'?`<p>${jobs.length} bookings · Completed service value ₹${value}</p>`:''}
   ${jobs.length?'<label>Filter visits<select id="visitFilter"><option>All</option><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select></label><p id="visibleCount" role="status"></p>':''}
   ${jobs.length?'':'<p>No bookings yet.</p>'}`+jobs.map(j=>{
