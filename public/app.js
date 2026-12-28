@@ -102,6 +102,7 @@ async function refresh() {
     return `<article><div class="row"><b>#${j.id} · ${s.name} · ₹${s.price}</b><em>${j.status}</em></div>
     <p>${j.appointment.replace('T',' ')} IST · ${s.provider} · ${esc(j.address)}<br>${esc(j.customer)}</p>
     <div class="row">
+    ${action('history','Visit history')}
     ${role==='customer'&&j.appointment>state.now&&['Pending','Confirmed'].includes(j.status)?action('move','Reschedule'):''}
     ${role==='provider'&&j.status==='Pending'?action('Confirmed','Accept'):''}
     ${role==='provider'&&j.status==='Confirmed'?action('Completed','Complete'):''}
@@ -122,6 +123,15 @@ document.onclick=e=>{
     return save('favorite',{service,saved:!state.favorites.includes(service)});
   }
   if(d.book!==undefined)book(Number(d.book));
+  if(d.status==='history'){
+    const viewer=state.me.email;
+    return api('history',{id:Number(d.id)}).then(rows=>{
+      if(state.me?.email!==viewer)return;
+      show('<h2>Visit history (IST)</h2>'+(rows.map(row=>
+        `<p>${esc(row.happened)} · ${esc(row.status)}<br>Visit: ${esc(row.appointment.replace('T',' '))}</p>`
+      ).join('')||'<p>No changes recorded since the history upgrade.</p>'));
+    }).catch(error=>alert(error.message));
+  }
   if(d.status==='move'){
     const job=state.jobs.find(j=>j.id===Number(d.id));
     return book(job.service,job);
