@@ -49,3 +49,10 @@ gh repo create 100925/ServiceHub --private --source=. --remote=origin --push
 ```
 
 The database is ignored by Git. Share access with your reviewer if the repository is private. Replace --private with --public before creation only if you want the source visible to everyone.
+
+## Visit management
+
+Sign in as a customer and save a favorite. Refresh to check its position.
+Move an upcoming visit to a free slot. The provider must confirm it again.
+Visit history starts when this upgrade is installed. Filter by status to find
+a cancelled visit and use Book again to review its address before submitting.

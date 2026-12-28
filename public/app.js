@@ -96,10 +96,11 @@ async function refresh() {
   const value=jobs.filter(j=>j.status==='Completed').reduce((sum,j)=>sum+catalog[j.service].price,0);
   $('#dashboard').innerHTML=!me?'':`<h2>${role==='customer'?'My bookings':role==='provider'?'Provider queue':'Admin dashboard'}</h2>
   ${role==='admin'?`<p>${jobs.length} bookings · Completed service value ₹${value}</p>`:''}
+  ${jobs.length?'<label>Filter visits<select id="visitFilter"><option>All</option><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select></label><p id="visibleCount" role="status"></p>':''}
   ${jobs.length?'':'<p>No bookings yet.</p>'}`+jobs.map(j=>{
     const s=catalog[j.service];
     const action=(status,label)=>`<button data-id="${j.id}" data-status="${status}">${label}</button>`;
-    return `<article><div class="row"><b>#${j.id} · ${s.name} · ₹${s.price}</b><em>${j.status}</em></div>
+    return `<article data-visit="${j.status}"><div class="row"><b>#${j.id} · ${s.name} · ₹${s.price}</b><em>${j.status}</em></div>
     <p>${j.appointment.replace('T',' ')} IST · ${s.provider} · ${esc(j.address)}<br>${esc(j.customer)}</p>
     <div class="row">
     ${role==='customer'&&['Cancelled','Completed'].includes(j.status)?action('repeat','Book again'):''}
@@ -111,6 +112,15 @@ async function refresh() {
     ${j.rating?'★ '+j.rating+' '+esc(j.review):j.status==='Completed'&&role==='customer'?action('review','Rate service'):''}
     </div></article>`;
   }).join('');
+  const filter=$('#visitFilter');
+  if(filter)filter.onchange=()=>{
+    let count=0;
+    for(const item of document.querySelectorAll('[data-visit]')){
+      item.hidden=filter.value!=='All' && item.dataset.visit!==filter.value;
+      if(!item.hidden)count++;
+    }
+    $('#visibleCount').textContent=count+' of '+jobs.length+' visits';
+  };
 }
 $('#search').oninput=cards;
 document.onclick=e=>{
