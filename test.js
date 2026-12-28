@@ -146,3 +146,24 @@ test("Booking again keeps the original cancelled record", async (t) => {
     ["Pending", "Cancelled"],
   );
 });
+
+test("Booking tools enforce role access and valid table output",async t=>{
+  const {client,staff}=await fixture(t);
+  const visitor=client();
+  await visitor("report",{view:"unknown"},400);
+  const user=await customer(client);
+  await user("book",visit);
+  const admin=client();
+  await admin("login",{email:"admin",password:staff.admin});
+  const provider=client();
+  await provider("login",{email:"provider",password:staff.provider});
+  for(const person of [user,admin,provider]){
+    const state=await person("state");
+    for(const plugin of require("./insights").load()){
+      const allowed=plugin.roles.includes(state.me.role);
+      assert.equal(state.views.some(v=>v.id===plugin.id),allowed);
+      const report=await person("report",{view:plugin.id},allowed?200:400);
+      if(allowed)assert.equal(report.title,plugin.title);
+    }
+  }
+});

@@ -56,3 +56,11 @@ Sign in as a customer and save a favorite. Refresh to check its position.
 Move an upcoming visit to a free slot. The provider must confirm it again.
 Visit history starts when this upgrade is installed. Filter by status to find
 a cancelled visit and use Book again to review its address before submitting.
+
+## Booking tools
+
+Sign in and select a view above the dashboard. Views appear as modules are installed.
+Search filters table rows locally. Show more expands the first 25 rows.
+Refresh the dashboard after a booking change. Prices reflect the current catalogue,
+not collected payments. Day boundaries use Indian Standard Time.
+Run node --test to exercise all installed modules and API access checks.

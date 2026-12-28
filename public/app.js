@@ -143,6 +143,7 @@ function review(id) {
 }
 async function refresh() {
   state = await api("state");
+  showReports(state.views);
   const { me, jobs, catalog } = state;
   const role = me?.role;
   $("#account").innerHTML = me

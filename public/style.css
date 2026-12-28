@@ -214,3 +214,8 @@ footer {
 #dashboard th:first-child {
   text-align: left;
 }
+#insights { background: white; padding: 1rem; border-radius: 14px; overflow-x: auto; }
+#insights table { width: 100%; border-collapse: collapse; }
+#insights caption { font-weight: 700; padding: 1rem; }
+#insights th, #insights td { text-align: left; padding: .6rem; border-bottom: 1px solid #ccd9da; }
+#insights tbody tr:nth-child(odd) { background: #f5faf8; }
