@@ -50,12 +50,15 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
           db.prepare('INSERT INTO users VALUES (?,?,?)').run(email,salt,scryptSync(password,salt,32));
         } else check(user && timingSafeEqual(user.hash,scryptSync(password,user.salt,32)),'Incorrect email or password.');
       }
+      sessions.delete(key);
       const sid=token();
       sessions.set(sid,{email,role});
       res.setHeader('Set-Cookie','sid='+sid+'; HttpOnly; SameSite=Strict; Path=/');
       return {};
     }
-    if (route==='/logout') {sessions.delete(key);return {};}
+    if (route==='/logout') {sessions.delete(key);
+      res.setHeader('Set-Cookie','sid=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/');
+      return {};}
     const me=sessions.get(key);
     if (route==='/state') {
       let jobs=[];

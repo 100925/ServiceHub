@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const createApp=require('./server');
-test('Booking lifecycle and access controls',async t=>{
+async function fixture(t){
   const {staff,server}=createApp(':memory:');
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(()=>server.close());
@@ -17,6 +17,10 @@ test('Booking lifecycle and access controls',async t=>{
       return body;
     };
   }
+  return {client, staff, server};
+}
+test('Booking lifecycle and access controls',async t=>{
+  const {client,staff}=await fixture(t);
   const a=client(),b=client(),provider=client(),admin=client();
   const job={service:0,appointment:'2099-01-01T11:00',address:'Demo Street'};
   await a('book',job,400);
@@ -45,4 +49,13 @@ test('Booking lifecycle and access controls',async t=>{
   assert.equal((await a('state')).jobs.length,2);
   await a('logout');
   assert.equal((await a('state')).jobs.length,0);
+});
+
+test('Signing out removes access to personal bookings',async t=>{
+  const {client}=await fixture(t);
+  const user=client();
+  await user('register',{email:'first@example.org',password:'sample123'});
+  await user('logout');
+  assert.equal((await user('state')).me,undefined);
+  await user('book',{},400);
 });
