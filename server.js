@@ -20,6 +20,12 @@ function check(ok, message) {
 function indiaTime() {
   return new Date(Date.now()+330*60000).toISOString().slice(0,16);
 }
+function validateTime(appointment){
+  check(typeof appointment==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(appointment)
+        && slots.includes(appointment.slice(11)) && appointment>indiaTime()
+        && Number.isFinite(Date.parse(appointment+'Z'))
+        && new Date(appointment+'Z').toISOString().slice(0,16)===appointment,'Select a future appointment in IST.');
+}
 function createApp(file = path.join(__dirname,'servicehub.db')) {
   const db = new DatabaseSync(file);
   db.exec(`
@@ -73,10 +79,7 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
     check(me,'Sign in first.');
     if(route==='/book') {
       check(me.role==='customer' && Number.isInteger(service) && catalog[service],'Choose a service as a customer.');
-      check(typeof appointment==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(appointment)
-        && slots.includes(appointment.slice(11)) && appointment>indiaTime()
-        && Number.isFinite(Date.parse(appointment+'Z'))
-        && new Date(appointment+'Z').toISOString().slice(0,16)===appointment,'Select a future appointment in IST.');
+      validateTime(appointment);
       check(typeof data.address==='string','Enter an address.');
       const address=data.address.trim();
       check(address.length>=6 && address.length<=180,'Enter a full address.');
@@ -88,6 +91,16 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
     check(Number.isInteger(id),'Invalid booking.');
     const job=db.prepare('SELECT * FROM jobs WHERE id=?').get(id);
     check(job && (me.role!=='customer'||job.customer===me.email),'Booking unavailable.');
+    if(route==='/move'){
+      check(me.role==='customer' && ['Pending','Confirmed'].includes(job.status)
+        && job.appointment>indiaTime(),'Only upcoming visits can move.');
+      validateTime(appointment);
+      check(appointment!==job.appointment,'Choose another time.');
+      const result=db.prepare("UPDATE OR IGNORE jobs SET appointment=?,status='Pending' WHERE id=? AND appointment=?")
+        .run(appointment,id,job.appointment);
+      check(result.changes,'Slot unavailable. Refresh and retry.');
+      return {};
+    }
     if(route==='/review') {
       check(me.role==='customer' && job.status==='Completed' && !job.rating,'Review unavailable.');
       check([1,2,3,4,5].includes(data.rating) && typeof data.review==='string' && data.review.length<=200,'Check rating and review.');

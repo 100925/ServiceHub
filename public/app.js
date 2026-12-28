@@ -51,7 +51,7 @@ function cards() {
     <div class="row"><b>₹${s.price}</b><button data-book="${s.id}">Book now</button></div></article>`;
   }).join('')||'<p>No matches. Try another service.</p>';
 }
-function book(service) {
+function book(service,existing) {
   if(!state.me)return auth();
   const s=state.catalog[service];
   const today=state.now.slice(0,10);
@@ -59,8 +59,8 @@ function book(service) {
     <form id="booking">
     <label>Date<input type="date" id="date" min="${today}" value="${today}" required></label>
     <label>Time (IST)<select id="slot" required></select></label>
-    <label>Service address<input id="address" minlength="6" maxlength="180" required></label>
-    <button>Confirm booking</button></form>
+    <label ${existing?"hidden":""}>Service address<input id="address" value="${esc(existing?.address||'')}" minlength="6" maxlength="180" required></label>
+    <button>${existing?'Move and request confirmation':'Confirm booking'}</button></form>
     ${state.reviews.filter(r=>r.service===service).slice(0,3).map(r=>`<p>★ ${r.rating} &nbsp; ${esc(r.review)}</p>`).join('')}`);
   function update() {
     const available=state.slots.filter(t=>{
@@ -73,6 +73,7 @@ function book(service) {
   update();
   $('#booking').onsubmit=e=>{
     e.preventDefault();
+    if(existing)return save('move',{id:existing.id,appointment:$('#date').value+'T'+$('#slot').value});
     save('book',{service,appointment:$('#date').value+'T'+$('#slot').value,address:$('#address').value});
   };
 }
@@ -100,6 +101,7 @@ async function refresh() {
     return `<article><div class="row"><b>#${j.id} · ${s.name} · ₹${s.price}</b><em>${j.status}</em></div>
     <p>${j.appointment.replace('T',' ')} IST · ${s.provider} · ${esc(j.address)}<br>${esc(j.customer)}</p>
     <div class="row">
+    ${role==='customer'&&j.appointment>state.now&&['Pending','Confirmed'].includes(j.status)?action('move','Reschedule'):''}
     ${role==='provider'&&j.status==='Pending'?action('Confirmed','Accept'):''}
     ${role==='provider'&&j.status==='Confirmed'?action('Completed','Complete'):''}
     ${['Pending','Confirmed'].includes(j.status)?action('Cancelled','Cancel'):''}
@@ -115,6 +117,10 @@ document.onclick=e=>{
   if(id==='close')modal.close();
   if(id==='reload')refresh();
   if(d.book!==undefined)book(Number(d.book));
+  if(d.status==='move'){
+    const job=state.jobs.find(j=>j.id===Number(d.id));
+    return book(job.service,job);
+  }
   if(d.status==='review')review(Number(d.id));
   else if(d.status && (d.status!=='Cancelled'||confirm('Cancel this booking?')))save('status',{id:Number(d.id),status:d.status});
 };
