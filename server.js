@@ -33,6 +33,7 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
   const sessions = new Map();
   const staff = {admin:token().slice(0,12), provider:token().slice(0,12)};
   function api(route, data, key, res) {
+    check(data && typeof data==='object' && !Array.isArray(data),'Expected a JSON object.');
     const {password, service, appointment, id} = data;
     const email = String(data.email||'').trim().toLowerCase();
     if (route === '/login' || route === '/register') {
@@ -76,7 +77,8 @@ function createApp(file = path.join(__dirname,'servicehub.db')) {
         && slots.includes(appointment.slice(11)) && appointment>indiaTime()
         && Number.isFinite(Date.parse(appointment+'Z'))
         && new Date(appointment+'Z').toISOString().slice(0,16)===appointment,'Select a future appointment in IST.');
-      const address=String(data.address||'').trim();
+      check(typeof data.address==='string','Enter an address.');
+      const address=data.address.trim();
       check(address.length>=6 && address.length<=180,'Enter a full address.');
       const result=db.prepare('INSERT OR IGNORE INTO jobs(customer,service,appointment,address) VALUES (?,?,?,?)')
         .run(me.email,service,appointment,address);

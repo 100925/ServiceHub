@@ -59,3 +59,18 @@ test('Signing out removes access to personal bookings',async t=>{
   assert.equal((await user('state')).me,undefined);
   await user('book',{},400);
 });
+
+const visit={service:1,appointment:'2098-03-01T09:00',address:'Example Street'};
+async function customer(client,email='demo@example.org'){
+  const user=client();
+  await user('register',{email,password:'sample123'});
+  return user;
+}
+test('Reject malformed requests without reserving a slot',async t=>{
+  const {client}=await fixture(t);
+  const user=await customer(client);
+  for(const value of [null,[],{...visit,address:{}},{...visit,address:['Example Street']}]){
+    await user('book',value,400);
+  }
+  assert.deepEqual((await user('state')).jobs,[]);
+});
