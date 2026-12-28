@@ -88,3 +88,13 @@ test('A failed move preserves the original booking',async t=>{
   await a('move',{id:1,appointment:'2098-03-01T14:00'});
   await b('book',visit);
 });
+
+test('Favorites are private and repeated saves are safe',async t=>{
+  const {client}=await fixture(t);
+  const user=await customer(client);
+  for(let i=0;i<2;i++)await user('favorite',{service:0,saved:true});
+  assert.deepEqual((await user('state')).favorites,[0]);
+  assert.deepEqual((await client()('state')).favorites,[]);
+  await user('favorite',{service:0,saved:false});
+  assert.deepEqual((await user('state')).favorites,[]);
+});

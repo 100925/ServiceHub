@@ -43,11 +43,12 @@ async function save(route,data) {
 }
 function cards() {
   const term=$('#search').value.toLowerCase().trim();
-  $('#cards').innerHTML=state.catalog.filter(s=>(s.name+' '+s.detail+' '+s.provider).toLowerCase().includes(term)).map(s=>{
+  $('#cards').innerHTML=state.catalog.slice().sort((a,b)=>Number(state.favorites.includes(b.id))-Number(state.favorites.includes(a.id))).filter(s=>(s.name+' '+s.detail+' '+s.provider).toLowerCase().includes(term)).map(s=>{
     const ratings=state.reviews.filter(r=>r.service===s.id);
     const score=ratings.length?'★ '+(ratings.reduce((a,r)=>a+r.rating,0)/ratings.length).toFixed(1):'New';
     return `<article><div class="row"><svg viewBox="0 0 24 24"><path d="${icons[s.id]}"/></svg><em>${score}</em></div>
-    <h3>${s.name}</h3><p>${s.detail}<br>With ${s.provider}</p>
+    <h3>${s.name}</h3>
+    ${state.me?.role==='customer'?`<button class="light" data-favorite="${s.id}" aria-pressed="${state.favorites.includes(s.id)}">${state.favorites.includes(s.id)?'Remove favorite':'Save favorite'}</button>`:''}<p>${s.detail}<br>With ${s.provider}</p>
     <div class="row"><b>₹${s.price}</b><button data-book="${s.id}">Book now</button></div></article>`;
   }).join('')||'<p>No matches. Try another service.</p>';
 }
@@ -116,6 +117,10 @@ document.onclick=e=>{
   if(id==='logout')save('logout');
   if(id==='close')modal.close();
   if(id==='reload')refresh();
+  if(d.favorite!==undefined){
+    const service=Number(d.favorite);
+    return save('favorite',{service,saved:!state.favorites.includes(service)});
+  }
   if(d.book!==undefined)book(Number(d.book));
   if(d.status==='move'){
     const job=state.jobs.find(j=>j.id===Number(d.id));
