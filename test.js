@@ -74,3 +74,17 @@ test('Reject malformed requests without reserving a slot',async t=>{
   }
   assert.deepEqual((await user('state')).jobs,[]);
 });
+
+test('A failed move preserves the original booking',async t=>{
+  const {client}=await fixture(t);
+  const a=await customer(client);
+  const b=await customer(client,'other@example.org');
+  await a('book',visit);
+  const appointment='2098-03-01T11:00';
+  await b('book',{...visit,appointment});
+  await a('move',{id:1,appointment},400);
+  await b('move',{id:1,appointment:'2098-03-01T14:00'},400);
+  assert.equal((await a('state')).jobs[0].appointment,visit.appointment);
+  await a('move',{id:1,appointment:'2098-03-01T14:00'});
+  await b('book',visit);
+});
