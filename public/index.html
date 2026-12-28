@@ -1,31 +1,66 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ServiceHub | Home services</title>
-<link rel="stylesheet" href="/style.css">
-<script defer src="/app.js"></script>
-</head>
-<body>
-<header><nav><strong>Service<span>Hub</span></strong><div id="account"></div></nav></header>
-<main>
-<section id="dashboard"></section>
-<section id="shop">
-<div class="hero"><small>HOME SERVICES &nbsp; / &nbsp; VIJAYAWADA</small>
-<h1>Home repairs, made easy.</h1>
-<p>Choose your professional and a time that works for you.</p>
-<input id="search" type="search" placeholder="Search for plumbing, cleaning…" aria-label="Search services">
-<svg viewBox="0 0 260 210" aria-hidden="true">
-<circle cx="132" cy="107" r="97" fill="#1c635b"/>
-<path fill="#fff3d7" d="M55 94L133 34L212 94V180H55Z"/>
-<path stroke="#ffac75" stroke-width="19" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M37 102L133 27L229 102"/>
-<path fill="#193f3c" d="M119 180V130a18 18 0 0 1 36 0V180M72 115h27v29H72zM174 115h23v29h-23z"/>
-<path stroke="#ace9ba" stroke-width="8" stroke-linecap="round" d="M30 183h205M38 42h20m-10-10v20M215 36h16m-8-8v16"/>
-</svg></div>
-<h2>Explore services</h2><div id="cards"></div>
-</section>
-</main>
-<dialog><button id="close" aria-label="Close">×</button><div id="panel"></div><p role="alert" id="error"></p></dialog>
-<footer>ServiceHub &nbsp; • &nbsp; Local demo &nbsp; • &nbsp; Pay after service</footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ServiceHub | Home services</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong>Service<span>Hub</span></strong>
+        <div id="account"></div>
+      </nav>
+    </header>
+    <main>
+      <section id="dashboard"></section>
+      <section id="shop">
+        <div class="hero">
+          <small>HOME SERVICES &nbsp; / &nbsp; VIJAYAWADA</small>
+          <h1>Home repairs, made easy.</h1>
+          <p>Choose your professional and a time that works for you.</p>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search for plumbing, cleaning…"
+            aria-label="Search services"
+          />
+          <svg viewBox="0 0 260 210" aria-hidden="true">
+            <circle cx="132" cy="107" r="97" fill="#1c635b" />
+            <path fill="#fff3d7" d="M55 94L133 34L212 94V180H55Z" />
+            <path
+              stroke="#ffac75"
+              stroke-width="19"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              fill="none"
+              d="M37 102L133 27L229 102"
+            />
+            <path
+              fill="#193f3c"
+              d="M119 180V130a18 18 0 0 1 36 0V180M72 115h27v29H72zM174 115h23v29h-23z"
+            />
+            <path
+              stroke="#ace9ba"
+              stroke-width="8"
+              stroke-linecap="round"
+              d="M30 183h205M38 42h20m-10-10v20M215 36h16m-8-8v16"
+            />
+          </svg>
+        </div>
+        <h2>Explore services</h2>
+        <div id="cards"></div>
+      </section>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <div id="panel"></div>
+      <p role="alert" id="error"></p>
+    </dialog>
+    <footer>
+      ServiceHub &nbsp; • &nbsp; Local demo &nbsp; • &nbsp; Pay after service
+    </footer>
+  </body>
+</html>
