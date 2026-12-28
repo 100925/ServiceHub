@@ -108,3 +108,13 @@ test('History tracks changes and checks ownership',async t=>{
   await b('history',{id:1},400);
   assert.deepEqual((await a('history',{id:1})).map(row=>row.status),['Pending','Cancelled']);
 });
+
+test('Booking again keeps the original cancelled record',async t=>{
+  const {client}=await fixture(t);
+  const user=await customer(client);
+  await user('book',visit);
+  await user('status',{id:1,status:'Cancelled'});
+  await user('book',visit);
+  const {jobs}=await user('state');
+  assert.deepEqual(jobs.map(item=>item.status),['Pending','Cancelled']);
+});

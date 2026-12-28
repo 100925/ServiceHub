@@ -52,7 +52,7 @@ function cards() {
     <div class="row"><b>₹${s.price}</b><button data-book="${s.id}">Book now</button></div></article>`;
   }).join('')||'<p>No matches. Try another service.</p>';
 }
-function book(service,existing) {
+function book(service,existing,previous) {
   if(!state.me)return auth();
   const s=state.catalog[service];
   const today=state.now.slice(0,10);
@@ -60,7 +60,7 @@ function book(service,existing) {
     <form id="booking">
     <label>Date<input type="date" id="date" min="${today}" value="${today}" required></label>
     <label>Time (IST)<select id="slot" required></select></label>
-    <label ${existing?"hidden":""}>Service address<input id="address" value="${esc(existing?.address||'')}" minlength="6" maxlength="180" required></label>
+    <label ${existing?"hidden":""}>Service address<input id="address" value="${esc(existing?.address||previous?.address||'')}" minlength="6" maxlength="180" required></label>
     <button>${existing?'Move and request confirmation':'Confirm booking'}</button></form>
     ${state.reviews.filter(r=>r.service===service).slice(0,3).map(r=>`<p>★ ${r.rating} &nbsp; ${esc(r.review)}</p>`).join('')}`);
   function update() {
@@ -102,6 +102,7 @@ async function refresh() {
     return `<article><div class="row"><b>#${j.id} · ${s.name} · ₹${s.price}</b><em>${j.status}</em></div>
     <p>${j.appointment.replace('T',' ')} IST · ${s.provider} · ${esc(j.address)}<br>${esc(j.customer)}</p>
     <div class="row">
+    ${role==='customer'&&['Cancelled','Completed'].includes(j.status)?action('repeat','Book again'):''}
     ${action('history','Visit history')}
     ${role==='customer'&&j.appointment>state.now&&['Pending','Confirmed'].includes(j.status)?action('move','Reschedule'):''}
     ${role==='provider'&&j.status==='Pending'?action('Confirmed','Accept'):''}
@@ -123,6 +124,10 @@ document.onclick=e=>{
     return save('favorite',{service,saved:!state.favorites.includes(service)});
   }
   if(d.book!==undefined)book(Number(d.book));
+  if(d.status==='repeat'){
+    const job=state.jobs.find(item=>item.id===Number(d.id));
+    return book(job.service,null,job);
+  }
   if(d.status==='history'){
     const viewer=state.me.email;
     return api('history',{id:Number(d.id)}).then(rows=>{
