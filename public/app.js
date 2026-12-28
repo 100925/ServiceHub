@@ -144,6 +144,7 @@ function review(id) {
 async function refresh() {
   state = await api("state");
   showReports(state.views);
+  desk.start(state);
   const { me, jobs, catalog } = state;
   const role = me?.role;
   $("#account").innerHTML = me
@@ -185,6 +186,7 @@ async function refresh() {
     <p>${j.appointment.replace("T", " ")} IST · ${s.provider} · ${esc(j.address)}<br>${esc(j.customer)}</p>
     <div class="row">
     ${role === "customer" && ["Cancelled", "Completed"].includes(j.status) ? action("repeat", "Book again") : ""}
+    ${action("workspace", "Manage visit")}
     ${action("history", "Visit history")}
     ${role === "customer" && j.appointment > state.now && ["Pending", "Confirmed"].includes(j.status) ? action("move", "Reschedule") : ""}
     ${role === "provider" && j.status === "Pending" ? action("Confirmed", "Accept") : ""}
@@ -225,6 +227,8 @@ document.onclick = (e) => {
     const job = state.jobs.find((item) => item.id === Number(d.id));
     return book(job.service, null, job);
   }
+  if (d.status === "workspace")
+    return desk.open(Number(d.id)).catch((error) => alert(error.message));
   if (d.status === "history") {
     const viewer = state.me.email;
     return api("history", { id: Number(d.id) })
